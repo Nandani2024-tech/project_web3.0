@@ -2,12 +2,12 @@ import React from "react";
 import ReactDOM from "react-dom";
 
 import App from "./App";
-import { TransactionsProvider } from "./context/TransactionContext";
 import "./index.css";
 
+// Render the App component inside the HTML element with id="root"
 ReactDOM.render(
-  <TransactionsProvider>
+  <React.StrictMode>
     <App />
-  </TransactionsProvider>,
-  document.getElementById("root"),
+  </React.StrictMode>,
+  document.getElementById("root")
 );
