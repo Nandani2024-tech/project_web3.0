@@ -43,6 +43,21 @@ export const TransactionProvider = ({ children }) => {
     setFormData((prevState) => ({ ...prevState, [name]: e.target.value }));
   };
 
+  const getAllTransactions = async () => {
+    try {
+      if (window.ethereum) {
+        const transactionContract = await getEthereumContract();
+        const availableTransactions =
+          await transactionContract.getAllTransactions();
+        console.log(availableTransactions);
+      } else {
+        alert("Please install MetaMask.");
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   const checkIfWalletIsConnected = async () => {
     try {
       if (!window.ethereum) {
@@ -53,7 +68,7 @@ export const TransactionProvider = ({ children }) => {
       console.log(accounts);
       if (accounts.length) {
         setCurrentAccount(accounts[0]);
-        // getAllTransactions();
+        getAllTransactions();
       } else {
         console.log("No accounts found");
         return false;
@@ -63,6 +78,18 @@ export const TransactionProvider = ({ children }) => {
       console.log(error);
       // throw new Error("No ethereum object");
       return false;
+    }
+  };
+
+  const checkIfTransactionsExist = async () => {
+    try {
+      const transactionContract = await getEthereumContract();
+      const transactionsCount = await transactionContract.getTransactionCount();
+
+      window.localStorage.setItem("transactionCount", transactionCount);
+    } catch (err) {
+      console.log(err);
+      throw new Error("No ethereum object");
     }
   };
 
@@ -123,6 +150,7 @@ export const TransactionProvider = ({ children }) => {
 
   useEffect(() => {
     checkIfWalletIsConnected();
+    checkIfTransactionsExist();
   }, []);
 
   const providerValue = React.useMemo(
